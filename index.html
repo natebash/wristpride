@@ -36,7 +36,7 @@ ol{margin:6px 0 12px;padding-left:22px}select{font:16px Barlow,Arial,sans-serif;
 @media(min-width:800px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px}header{grid-column:1/-1}}
 </style>
 <main>
-<header><h1>WristPride</h1><p style="margin-top:10px">Turn any photo into a pride watch face for your round Xiaomi watch. Choose a picture, pick your colours, then save the face and install it with the AstroBox app. It shows live time, heart rate, battery and steps. Everything runs in your browser, so your photos stay on your device.</p></header>
+<header><h1>WristPride</h1><p style="margin-top:10px">Turn any photo into a pride watch face for your round Xiaomi watch, with live time, heart rate, battery and steps.</p><p style="margin-top:10px"><strong>Need your watch's AuthKey? Get it here too.</strong> Choose your Mi Fitness log zip and the site finds the key for you, with no computer and no searching through files. <a href="#key" style="color:inherit;font-weight:600">Find my key</a></p><p style="margin-top:10px">Save your face, then install it with the AstroBox app. Everything runs in your browser, so your photos, log and key stay on your device.</p></header>
 <section class="watch">
 <canvas id="c" width="466" height="466" role="img" aria-label="Preview of the round watch face with your picture behind the time, heart rate, battery and steps"></canvas>
 <p>Drag the picture to move it. Time and stats are examples.</p>
@@ -61,7 +61,7 @@ ol{margin:6px 0 12px;padding-left:22px}select{font:16px Barlow,Arial,sans-serif;
 <div><label class="s" for="bright">Brightness <output id="brightO"></output><input id="bright" type="range" min="0" max="100" value="0"></label>
 <label for="hex">Colour code<span class="hex"><i id="chip"></i><input id="hex" type="text" maxlength="7" autocomplete="off" autocapitalize="off" spellcheck="false"></span></label>
 <button id="auto" type="button">Automatic black or white</button></div></div></div>
-<div><h2>Find your watch key</h2>
+<div id="key"><h2>Find your watch key</h2>
 <p>AstroBox may ask for your watch's AuthKey. This finds it in a log saved by the Mi Fitness Android app.</p>
 <ol><li>Pair the watch in Mi Fitness and sync it.</li><li>Go to Profile, then About this app. Quickly tap the logo at least 10 times and agree to save the logs.</li><li>Tap the button below and pick the newest file ending in log.zip, in Download/wearablelog.</li></ol>
 <div class="row"><input id="log" type="file"><label class="pick main" for="log">Choose log zip</label><button id="keyClear" type="button" hidden>Clear key</button></div>
