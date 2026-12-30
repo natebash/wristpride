@@ -19,17 +19,16 @@ button:disabled{opacity:.45;cursor:default}
 <style>
 main{max-width:1080px;margin:auto;padding:24px 16px 48px;display:grid;gap:24px}
 .watch{justify-self:center;width:min(100%,430px);text-align:center}
-#c{width:100%;aspect-ratio:1;display:block;border-radius:50%;background:#111;border:10px solid #111;touch-action:none;cursor:grab}
+#c{width:100%;aspect-ratio:1;display:block;border-radius:50%;background:#111;border:10px solid #111;cursor:grab}#c.moving{touch-action:none;border-color:#d1002f}.watch .row{margin-top:12px}button{touch-action:manipulation}
 .watch p{margin:10px auto 0;font-size:15px}
 .tools{display:grid;gap:26px;align-content:start}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .row>*{flex:1 1 150px}
-label.s{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-top:10px}
-label.s input{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:#111}
+.s{margin-top:16px}.s>span{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}.s .row{flex-wrap:nowrap}.s button{flex:1 1 0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 label.t{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
 label.t input{width:24px;height:24px;flex:none;accent-color:#111}
 #log,#file{position:absolute;opacity:0;width:1px;height:1px}
-.wheel{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center}.wheel>div{flex:1 1 180px;display:grid;gap:12px}#wheel{width:220px;height:220px;flex:none;margin:auto;touch-action:none;cursor:crosshair}.hex{display:flex;gap:10px;margin-top:6px}.hex input{flex:1;font:16px Barlow,Arial,sans-serif;min-height:48px;padding:8px 12px;border:2px solid #111;border-radius:8px;background:#fff;color:#111}#chip{width:48px;height:48px;flex:none;border:2px solid #111;border-radius:8px}
+.wheel{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center}.wheel>div{flex:1 1 180px;display:grid;gap:12px}#wheel{width:220px;height:220px;flex:none;margin:auto;cursor:crosshair}.hex{display:flex;gap:10px;margin-top:6px}.hex input{flex:1;font:16px Barlow,Arial,sans-serif;min-height:48px;padding:8px 12px;border:2px solid #111;border-radius:8px;background:#fff;color:#111}#chip{width:48px;height:48px;flex:none;border:2px solid #111;border-radius:8px}
 ol{margin:6px 0 12px;padding-left:22px}select{font:16px Barlow,Arial,sans-serif;display:block;width:100%;min-height:48px;margin:6px 0 10px;padding:8px;border:2px solid #111;border-radius:8px;background:#fff;color:#111}
 #keys{display:grid;gap:14px;margin-top:12px}.key{border:2px solid #111;border-radius:8px;background:#fff;padding:14px;display:grid;gap:10px}.key code{font:16px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;user-select:all}.small{font-size:15px}#keyMsg{min-height:1.5em;font-weight:600;margin-top:10px}
 #msg{min-height:1.5em;font-weight:600}
@@ -39,7 +38,8 @@ ol{margin:6px 0 12px;padding-left:22px}select{font:16px Barlow,Arial,sans-serif;
 <header><h1>WristPride</h1><p style="margin-top:10px">Turn any photo into a pride watch face for your round Xiaomi watch, with live time, heart rate, battery and steps.</p><p style="margin-top:10px"><strong>Need your watch's AuthKey? Get it here too.</strong> Choose your Mi Fitness log zip and the site finds the key for you, with no computer and no searching through files. <a href="#key" style="color:inherit;font-weight:600">Find my key</a></p><p style="margin-top:10px">Save your face, then install it with the AstroBox app. Everything runs in your browser, so your photos, log and key stay on your device.</p></header>
 <section class="watch">
 <canvas id="c" width="466" height="466" role="img" aria-label="Preview of the round watch face with your picture behind the time, heart rate, battery and steps"></canvas>
-<p>Drag the picture to move it. Time and stats are examples.</p>
+<div class="row"><button id="move" type="button" aria-pressed="false">Move picture</button></div>
+<p id="moveTip" role="status">Time and stats are examples.</p>
 </section>
 <section class="tools">
 <div><div class="row"><input id="file" type="file" accept="image/*"><label class="pick main" for="file">Choose a picture</label><button id="reset" type="button">Centre picture</button></div>
@@ -48,17 +48,17 @@ ol{margin:6px 0 12px;padding-left:22px}select{font:16px Barlow,Arial,sans-serif;
 <p id="msg" role="status" style="margin-top:10px"></p>
 </div>
 <div><h2>Picture</h2>
-<label class="s" for="zoom">Zoom <output id="zoomO"></output><input id="zoom" type="range" min="100" max="400" value="100"></label>
-<label class="s" for="turn">Rotate <output id="turnO"></output><input id="turn" type="range" min="-180" max="180" value="0"></label>
-<label class="s" for="light">Lighten, for easier reading <output id="lightO"></output><input id="light" type="range" min="0" max="80" value="0"></label></div>
+<div class="s"><span>Zoom <output id="zoomO"></output></span><input id="zoom" type="range" hidden min="100" max="400" value="100"><div class="row"><button type="button" data-for="zoom" data-by="-10" aria-label="Zoom: Smaller">Smaller</button><button type="button" data-for="zoom" data-by="10" aria-label="Zoom: Bigger">Bigger</button></div></div>
+<div class="s"><span>Rotate <output id="turnO"></output></span><input id="turn" type="range" hidden min="-180" max="180" value="0"><div class="row"><button type="button" data-for="turn" data-by="-5" aria-label="Rotate: Turn left">Turn left</button><button type="button" data-for="turn" data-by="5" aria-label="Rotate: Turn right">Turn right</button></div></div>
+<div class="s"><span>Lighten, for easier reading <output id="lightO"></output></span><input id="light" type="range" hidden min="0" max="80" value="0"><div class="row"><button type="button" data-for="light" data-by="-5" aria-label="Lighten: Less">Less</button><button type="button" data-for="light" data-by="5" aria-label="Lighten: More">More</button></div></div></div>
 <div><h2>Face</h2>
 <label class="t"><input id="rim" type="checkbox" checked>Rainbow rim</label>
 <label class="t"><input id="flag" type="checkbox" checked>Rainbow hours</label>
 <label class="t"><input id="halo" type="checkbox" checked>White outline around the time, and stats with no background</label>
 <div class="row" style="margin-top:8px"><label for="pill">Stats background<select id="pill"><option value="white">White</option><option value="black">Black</option><option value="none">Transparent</option></select></label><label for="edge">Stats border<select id="edge"><option value="colour">Coloured</option><option value="black">Black</option><option value="white">White</option><option value="none">Transparent</option></select></label></div>
 <h2 style="margin-top:14px">Stats text colour</h2>
-<div class="wheel"><canvas id="wheel" width="440" height="440" role="img" aria-label="Colour wheel. Drag to pick the stats text colour, or type a colour code below."></canvas>
-<div><label class="s" for="bright">Brightness <output id="brightO"></output><input id="bright" type="range" min="0" max="100" value="0"></label>
+<p class="small" style="margin-bottom:10px">Tap a colour on the wheel.</p><div class="wheel"><canvas id="wheel" width="440" height="440" role="img" aria-label="Colour wheel. Tap to pick the stats text colour, or type a colour code below."></canvas>
+<div><div class="s"><span>Brightness <output id="brightO"></output></span><input id="bright" type="range" hidden min="0" max="100" value="0"><div class="row"><button type="button" data-for="bright" data-by="-10" aria-label="Brightness: Darker">Darker</button><button type="button" data-for="bright" data-by="10" aria-label="Brightness: Brighter">Brighter</button></div></div>
 <label for="hex">Colour code<span class="hex"><i id="chip"></i><input id="hex" type="text" maxlength="7" autocomplete="off" autocapitalize="off" spellcheck="false"></span></label>
 <button id="auto" type="button">Automatic black or white</button></div></div></div>
 <div id="key"><h2>Find your watch key</h2>
@@ -176,7 +176,7 @@ function drawWheel(){const x=wh.getContext('2d'),a=hue*Math.PI/180,cx=220+Math.c
   $('bright').value=Math.round(val*100);$('brightO').textContent=Math.round(val*100)+'%';$('chip').style.background=h;if(document.activeElement!==$('hex'))$('hex').value=h}
 const pick=()=>{text=toHex(hsv(hue,sat,val));changed()};
 const aim=e=>{const b=wh.getBoundingClientRect(),dx=(e.clientX-b.left)/b.width*440-220,dy=(e.clientY-b.top)/b.height*440-220;hue=(Math.atan2(dy,dx)*180/Math.PI+360)%360;sat=Math.min(1,Math.hypot(dx,dy)/WR);if(val<.05)val=1;pick()};
-wh.addEventListener('pointerdown',e=>{wh.setPointerCapture(e.pointerId);aim(e)});wh.addEventListener('pointermove',e=>{if(wh.hasPointerCapture(e.pointerId))aim(e)});
+wh.addEventListener('click',aim);wh.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;wh.setPointerCapture(e.pointerId);aim(e)});wh.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&wh.hasPointerCapture(e.pointerId))aim(e)});
 $('bright').addEventListener('input',()=>{val=$('bright').value/100;pick()});
 $('hex').addEventListener('input',()=>{const h='#'+$('hex').value.trim().replace(/^#/,'').toLowerCase();if(/^#[0-9a-f]{6}$/.test(h)){text=h;readInk();changed()}});
 $('hex').addEventListener('blur',()=>drawWheel());
@@ -191,10 +191,21 @@ $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.create
   n.onerror=()=>{URL.revokeObjectURL(u);$('msg').textContent='That picture could not be opened. Try a JPEG or PNG.'};n.src=u;e.target.value=''};
 const fingers=new Map();let last=0;
 const gap=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2)last=gap()});
+let moving=false;
+function setMove(on){if(on===moving)return;moving=on;fingers.clear();last=0;cv.classList.toggle('moving',on);$('move').textContent=on?'Done moving':'Move picture';$('move').classList.toggle('main',on);$('move').setAttribute('aria-pressed',on);$('moveTip').textContent=on?'Drag the picture with your finger. If it will not move, make it bigger with Zoom first.':'Time and stats are examples.'}
+$('move').onclick=()=>setMove(!moving);
+// Leaving the picture ends move mode, so it can never trap a later swipe.
+document.querySelector('.tools').addEventListener('pointerdown',()=>setMove(false));
+new IntersectionObserver(e=>{if(!e[e.length-1].isIntersecting)setMove(false)}).observe(cv);
+// Step buttons: tap for one step, hold to keep going. A swipe that starts on one just scrolls.
+document.querySelectorAll('[data-for]').forEach(b=>{let t=0,held=false;const step=()=>{const i=$(b.dataset.for);i.value=+i.value+ +b.dataset.by;i.dispatchEvent(new Event('input',{bubbles:true}))},stop=()=>{clearTimeout(t);t=0};
+  b.addEventListener('pointerdown',e=>{if(e.button)return;held=false;stop();const go=()=>{held=true;step();t=setTimeout(go,130)};t=setTimeout(go,500)});
+  ['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,stop));b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('click',()=>{stop();if(held){held=false;return}step()})});
+cv.addEventListener('pointerdown',e=>{if(!moving&&e.pointerType!=='mouse')return;cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2)last=gap()});
 cv.addEventListener('pointermove',e=>{const p=fingers.get(e.pointerId);if(!p)return;const k=466/cv.clientWidth/fingers.size;px+=(e.clientX-p.x)*k;py+=(e.clientY-p.y)*k;p.x=e.clientX;p.y=e.clientY;
   if(fingers.size===2){const d=gap();if(last>0)$('zoom').value=$('zoom').value*d/last;last=d}draw()});
-['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{fingers.delete(e.pointerId);last=0;changed()}));
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{if(!fingers.delete(e.pointerId))return;last=0;changed()}));
 { const keep=(b,name,ok)=>{const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);$('msg').textContent=ok};
   $('saveBin').onclick=()=>{const id='462'+String(100000+Math.floor(Math.random()*900000));let f;
     try{f=new Blob([buildBin(layers(),+$('thumb').value,id,'Pride '+id.slice(-4))],{type:'application/octet-stream'})}catch(e){$('msg').textContent='The watch face could not be made. Try another picture.';return}
